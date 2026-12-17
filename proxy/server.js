@@ -86,7 +86,7 @@ wss.on("connection", (ws, req) => {
             type: "response",
             id: msg.id,
             ok: false,
-            error: `no ${app} panel connected — open the panel in Premiere (Window > Extensions)`,
+            error: `no ${app} panel connected — open Window > UXP Plugins > Premiere MCP Agent in Premiere`,
           });
         }
         const timer = setTimeout(() => {
