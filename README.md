@@ -75,7 +75,8 @@ Premiere.
 
 - **Premiere Pro >= 26.3** (the manifest requires `26.3.0`; UXP is stable from 25.6)
 - **Node.js >= 20** — `brew install node`
-- **UXP Developer Tool** — Creative Cloud Desktop -> Marketplace
+- **UXP Developer Tool** for packaging or live development only; an installed
+  CCX does not need UDT for normal use
 - **ffmpeg/ffprobe** (for the analysis layer) — `brew install ffmpeg`
 
 > The UDT CLI (`@adobe/uxp-devtools-cli`) **does not work on Apple Silicon**:
@@ -106,15 +107,24 @@ npm run proxy
 
 ### 4. The panel inside Premiere
 
+**For a persistent install:** follow [Install once with CCX](docs/installed-panel.md).
+Package the plugin once, install it through Adobe, then open **Window → UXP
+Plugins → Premiere MCP Agent**. After installation, `node scripts/panel-doctor.mjs`
+checks the local files and live connection separately.
+
+**For active plugin development only:**
+
 1. Premiere -> Settings -> Plugins -> **Enable Developer Mode**
 2. **Restart Premiere.** Without this Premiere never connects to the UDT
    service and loading fails with "No applications are connected to the service".
 3. UDT -> **Add Plugin** -> `panel/manifest.json`
 4. Actions -> **Load & Watch** (Watch reloads the panel on edits by itself)
-5. Premiere -> Window -> Extensions -> *Premiere MCP Agent*
+5. Premiere -> Window -> UXP Plugins -> *Premiere MCP Agent*
 6. The panel should light up green: `connected`
 
-### When the panel needs a reload
+### When a development panel needs a reload
+
+For an installed panel, source edits need a new versioned CCX and reinstall.
 
 | What you changed | What to do |
 |---|---|
@@ -151,7 +161,7 @@ tools, only the calls fail.
 node scripts/call.mjs ppro_echo '{"message":"hi"}'
 ```
 
-Expect `version: "26.3.2"`. Then:
+Expect the message and your actual Premiere version, not a `-fake` version. Then:
 
 ```bash
 node scripts/call.mjs ppro_env '{}'

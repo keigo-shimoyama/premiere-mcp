@@ -72,9 +72,11 @@ already holds — restart the session, or call through `node scripts/call.mjs`,
 which spawns a fresh server per call. Three debugging runs were once spent on
 code that was never executing.
 
-Editing `panel/*.js` -> Reload in UDT. Editing `panel/manifest.json` -> Unload
-then Load. If a new command answers `unknown command:`, the panel did not
-reload.
+For an [installed CCX](docs/installed-panel.md), compare the External copy
+with `node scripts/panel-doctor.mjs --files-only` before changing anything.
+A changed panel needs a versioned rebuild and reinstall. A reload does not
+copy files from the checkout. For a UDT development copy only, use Reload
+for `panel/*.js` or Unload then Load for `panel/manifest.json`.
 
 For long write runs, watch `ppro_env`'s `panel.txCount`; the panel reloads
 automatically near the limit. `ppro_panel_reload` reloads it explicitly and
