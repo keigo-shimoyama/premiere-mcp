@@ -48,6 +48,72 @@ verification of the result.
 
 ---
 
+## 入れ方（日本語）
+
+このフォークには、元の版に入っていない次の機能を足しています。
+- `__eval`：スクリプトを直接実行する仕組み。危険な操作は `allowTraps` を付けたときだけ通す
+- パネルが止まったときの自動の読み込み直し
+- `scripts/eval/` の使い回しのスクリプト
+
+Mac で、次の順に入れます。
+
+### 1. 必要なもの
+- Premiere Pro 26.3 以上
+- Node.js 20 以上（`brew install node`）
+- ffmpeg（`brew install ffmpeg`）
+- UXP Developer Tool（Creative Cloud デスクトップの「マーケットプレイス」から入れる）
+
+### 2. 取得して準備する
+```bash
+git clone https://github.com/keigo-shimoyama/premiere-mcp.git ~/mcp/premiere-mcp
+cd ~/mcp/premiere-mcp
+npm install
+```
+
+### 3. プロキシを動かす
+Claude と Premiere の間をつなぐ中継です。パネルを読み込む前に動かしておきます。
+```bash
+npm run proxy
+```
+ターミナルを閉じると止まります。常に動かしておきたいときは、launchd に登録します（下の「プロキシを常駐させる」を参照）。
+
+### 4. Premiere にパネルを入れる
+1. Premiere の「設定」→「プラグイン」で、「開発者モードを有効にする」をオンにする
+2. Premiere を再起動する（再起動しないと、UXP Developer Tool から読み込めない）
+3. UXP Developer Tool で「Add Plugin」を押し、`panel/manifest.json` を選ぶ
+4. 「Actions」→「Load & Watch」を押す
+5. Premiere の「ウィンドウ」→「エクステンション」→「Premiere MCP Agent」を開く
+6. パネルが緑の `connected` になれば、つながっています
+
+Apple シリコンの Mac では、UXP Developer Tool のコマンド版は動きません。画面の操作で読み込んでください。
+
+### 5. Claude Code に登録する
+```bash
+claude mcp add -s user premiere -- node "$HOME/mcp/premiere-mcp/mcp/server.js"
+```
+`claude mcp list` で `premiere: ✓ Connected` と出れば登録できています。登録したあとは、Claude Code のセッションを開き直してください（開いているセッションには、新しい MCP は出てきません）。
+
+### 6. 動くか確かめる
+Premiere でプロジェクトを開いた状態で、次を実行します。
+```bash
+node scripts/call.mjs ppro_echo '{"message":"hi"}'
+node scripts/call.mjs ppro_timeline_dump '{}'
+```
+Premiere の版が返ってきて、タイムラインの中身が文字で出れば完了です。
+
+### プロキシを常駐させる（任意）
+`~/Library/LaunchAgents/com.<自分の名前>.premiere-mcp-proxy.plist` を作り、`node proxy/server.js` を `RunAtLoad`・`KeepAlive` 付きで登録します。`node` のパスは `which node` で確かめてください。
+```bash
+launchctl load ~/Library/LaunchAgents/com.<自分の名前>.premiere-mcp-proxy.plist
+```
+
+### 困ったとき
+- 新しいコマンドに `unknown command` と返る：UXP Developer Tool で「Reload」を押す
+- パネルが `connected` にならない：プロキシが動いているか確かめる（`npm run proxy`）
+- 編集の前に必ずスナップショットを取る（`ppro_snapshot_create`）。壊れる操作の一覧は [docs/api-traps.md](docs/api-traps.md)
+
+---
+
 ## Architecture
 
 ```
