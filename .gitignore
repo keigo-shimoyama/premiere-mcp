@@ -1,5 +1,6 @@
 node_modules/
 *.log
+*.ccx
 .DS_Store
 
 # Run artefacts: .prproj copies, timeline dumps, exported frames, transcripts.
